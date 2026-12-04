@@ -16,10 +16,12 @@ module.exports = async function handler(req, res) {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${apiKey.trim()}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "Mozilla/5.0 (compatible; AnjazAI/1.0)"
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model: "llama-3.1-8b-instant",
         messages: [
           { role: "system", content: "Kamu adalah asisten AI yang ramah, singkat, dan membantu." },
           { role: "user", content: pesanUser || "Halo" }
@@ -32,7 +34,7 @@ module.exports = async function handler(req, res) {
     try {
       data = JSON.parse(rawText);
     } catch (e) {
-      return res.status(200).json({ balasan: `⚠️ Respon aneh dari Groq (${response.status}): ${rawText.slice(0, 120)}` });
+      return res.status(200).json({ balasan: `⚠️ Respon (${response.status}): ${rawText.slice(0, 120)}` });
     }
 
     if (!response.ok) {
@@ -47,3 +49,4 @@ module.exports = async function handler(req, res) {
   }
 };
 
+       
