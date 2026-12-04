@@ -4,11 +4,12 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const { pesanUser } = req.body;
+    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body;
+    const pesanUser = body?.pesanUser;
     const apiKey = process.env.GROQ_API_KEY;
 
     if (!apiKey) {
-      return res.status(200).json({ balasan: "⚠️ Error: GROQ_API_KEY belum terbaca di Vercel!" });
+      return res.status(200).json({ balasan: "⚠️ GROQ_API_KEY belum terbaca di Vercel!" });
     }
 
     const response = await fetch("https://groq.com", {
@@ -21,16 +22,22 @@ module.exports = async function handler(req, res) {
         model: "llama-3.3-70b-versatile",
         messages: [
           { role: "system", content: "Kamu adalah asisten AI yang ramah, singkat, dan membantu." },
-          { role: "user", content: pesanUser }
+          { role: "user", content: pesanUser || "Halo" }
         ]
       })
     });
 
-    const data = await response.json();
+    const rawText = await response.text();
+    let data;
+    try {
+      data = JSON.parse(rawText);
+    } catch (e) {
+      return res.status(200).json({ balasan: `⚠️ Respon aneh dari Groq (${response.status}): ${rawText.slice(0, 120)}` });
+    }
 
     if (!response.ok) {
       return res.status(200).json({ 
-        balasan: `⚠️ Error dari Groq: ${data.error?.message || "Gagal memproses"}` 
+        balasan: `⚠️ Error Groq: ${data.error?.message || "Gagal memproses"}` 
       });
     }
 
@@ -39,3 +46,4 @@ module.exports = async function handler(req, res) {
     res.status(200).json({ balasan: `⚠️ Error Server: ${err.message}` });
   }
 };
+
